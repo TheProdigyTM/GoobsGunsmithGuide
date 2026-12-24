@@ -12,12 +12,12 @@ When you **accept a weapon-building quest**, the server works out a cheap build 
 - **Fika friendly.** One low-priority worker prepares builds for every profile, so a bigger group does not mean a slower server.
 
 ## Install
-**Server (required):**
-1. Server OFF. Extract `GoobsGunsmithGuide.zip` into your SPT folder so you end up with `SPT_Runtime\user\mods\GoobsGunsmithGuide\`.
+1. Server OFF. Extract `GoobsGunsmithGuide-1.1.0.zip` into your SPT folder (the one that contains `SPT_Runtime` and `BepInEx`), and let it merge. You end up with:
+   - `SPT_Runtime\user\mods\GoobsGunsmithGuide\` (the server mod, required)
+   - `BepInEx\plugins\GoobsGunsmithGuide\` (the client plugin, recommended for every player)
 2. Start the server. The log says `Gunsmith Guide: ready`, followed by one `found '<quest>' ...` line per weapon quest it picked up.
 
-**Client plugin (recommended, every player):** extract `GoobsGunsmithGuide.Client.zip` into the game folder so you end up with `BepInEx\plugins\GoobsGunsmithGuide\GoobsGunsmithGuide.Client.dll`.
-Without it everything still works, but a new build only appears after you log in again.
+Players without the client plugin still get their builds, they just show up after the next login instead of right away.
 
 ## Config (`config\config.json`)
 - `Enabled`: master switch.
