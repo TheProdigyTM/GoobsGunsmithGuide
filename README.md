@@ -30,7 +30,7 @@ Check the server log. Every quest found has a `Gunsmith Guide:   found '<name>' 
 
 ## Credits and licence
 **The weapon builder is the work of HellMonkey**, from his *Quest Tracker* mod: https://github.com/Hellmonkeyy/SPT-QUEST-TREE
-The solver, the verifier, the stat model, the parts graph, the price and availability logic and the preset writer are his. This mod trims them out into a small server-only mod for SPT 5.0 and adds the "save it when you accept the quest" part.
+The solver, the verifier, the stat model, the parts graph, the price and availability logic and the preset writer are his. HellMonkey gave his explicit permission for this mod to use and republish his weapon-builder code. This mod trims it out into a standalone SPT 5.0 mod and adds the "save it when you accept the quest" part and the client plugin.
 
 Released under the **GNU General Public License v3.0**, the same licence as the original, with HellMonkey's copyright kept. See `LICENSE`. Changes from the original are marked at the top of each file.
 
