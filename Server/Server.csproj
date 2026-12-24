@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>GoobsGunsmithGuide.Server</AssemblyName>
+    <RootNamespace>GunsmithGuide</RootNamespace>
+    <OutputType>Library</OutputType>
+    <LangVersion>latest</LangVersion>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AssemblyVersion>1.1.0</AssemblyVersion>
+    <FileVersion>1.1.0</FileVersion>
+    <Version>1.1.0</Version>
+    <NoWarn>$(NoWarn);CS1591;CS1570;CS1571;CS1572;CS1573;CS1574;CS1734;CS8618;CS8625</NoWarn>
+    <SptDir Condition="'$(SptDir)' == ''">D:\SPT 5.0</SptDir>
+  </PropertyGroup>
+
+  <!-- NuGet has no SPTarkov 5.0.0 packages yet, so reference the DLLs from the 5.0 install (read only, never copied). -->
+  <ItemGroup>
+    <Reference Include="SPTarkov.Common">
+      <HintPath>$(SptDir)\SPT_Runtime\SPTarkov.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SPTarkov.DI">
+      <HintPath>$(SptDir)\SPT_Runtime\SPTarkov.DI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SPTarkov.Reflection">
+      <HintPath>$(SptDir)\SPT_Runtime\SPTarkov.Reflection.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SPTarkov.Server.Core">
+      <HintPath>$(SptDir)\SPT_Runtime\SPTarkov.Server.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(SptDir)\SPT_Runtime\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SemanticVersioning">
+      <HintPath>$(SptDir)\SPT_Runtime\SemanticVersioning.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="config\config.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('config\config.json')" />
+    <None Include="cache\weapon-builds.json" Link="cache\weapon-builds.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('cache\weapon-builds.json')" />
+  </ItemGroup>
+
+  <!-- Builds a clean zip (DLL + default config) inside Server\bin. Nothing is copied into any game folder. -->
+  <Target Name="PackageZip" AfterTargets="Build">
+    <PropertyGroup>
+      <ZipFilePath>$(ProjectDir)bin\GoobsGunsmithGuide.zip</ZipFilePath>
+      <TempPackageDir>$(ProjectDir)obj\Package</TempPackageDir>
+    </PropertyGroup>
+    <RemoveDir Directories="$(TempPackageDir)" />
+    <MakeDir Directories="$(ProjectDir)bin" />
+    <MakeDir Directories="$(TempPackageDir)\SPT_Runtime\user\mods\GoobsGunsmithGuide\config" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(TempPackageDir)\SPT_Runtime\user\mods\GoobsGunsmithGuide" />
+    <MakeDir Directories="$(TempPackageDir)\SPT_Runtime\user\mods\GoobsGunsmithGuide\cache" />
+    <Copy SourceFiles="$(ProjectDir)cache\weapon-builds.json" DestinationFolder="$(TempPackageDir)\SPT_Runtime\user\mods\GoobsGunsmithGuide\cache" Condition="Exists('$(ProjectDir)cache\weapon-builds.json')" />
+    <Copy SourceFiles="$(ProjectDir)..\LICENSE;$(ProjectDir)..\README.md" DestinationFolder="$(TempPackageDir)\SPT_Runtime\user\mods\GoobsGunsmithGuide" />
+    <Copy SourceFiles="$(ProjectDir)config\config.json" DestinationFolder="$(TempPackageDir)\SPT_Runtime\user\mods\GoobsGunsmithGuide\config" Condition="Exists('$(ProjectDir)config\config.json')" />
+    <ZipDirectory SourceDirectory="$(TempPackageDir)" DestinationFile="$(ZipFilePath)" Overwrite="true" />
+    <RemoveDir Directories="$(TempPackageDir)" />
+    <Message Text="--- Goob's Gunsmith Guide packaged at: $(ZipFilePath) ---" Importance="high" />
+  </Target>
+
+</Project>

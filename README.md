@@ -1,0 +1,38 @@
+# Goob's Gunsmith Guide (SPT 5.0)
+
+Gunsmith quests are the most intimidating part of Tarkov for new players. This mod takes the guessing out of it.
+
+When you **accept a weapon-building quest**, the server works out a cheap build that meets the quest, using only parts **you can actually get** (what you own, what your traders sell you at your loyalty levels, or what the flea has), and saves it into your weapon builds. Open the build screen, pick the build named `GG: <quest> - <weapon>`, let the game buy the parts you are missing, and assemble.
+
+- **Shows up instantly.** A small client plugin makes the game re-read your builds right after you accept the quest, so the build appears in seconds. No restart, no raid.
+- **Find them fast:** type `GG` in the build screen search box (or look under the weapon's name). Every build starts with `GG: `.
+- **Finds quests by itself.** At startup the server scans every quest for the standard weapon-build task, so quests added by trader mods are picked up too.
+- **Safe for your own builds.** Every saved build starts with `GG: `, so it can never replace a build you made yourself. Accepting the quest again refreshes the same build.
+- **Checked twice.** Every build passes an independent verifier before it is used. If the solver and the verifier disagree, the verifier wins and the build is not used.
+- **Fika friendly.** One low-priority worker prepares builds for every profile, so a bigger group does not mean a slower server.
+
+## Install
+**Server (required):**
+1. Server OFF. Extract `GoobsGunsmithGuide.zip` into your SPT folder so you end up with `SPT_Runtime\user\mods\GoobsGunsmithGuide\`.
+2. Start the server. The log says `Gunsmith Guide: ready`, followed by one `found '<quest>' ...` line per weapon quest it picked up.
+
+**Client plugin (recommended, every player):** extract `GoobsGunsmithGuide.Client.zip` into the game folder so you end up with `BepInEx\plugins\GoobsGunsmithGuide\GoobsGunsmithGuide.Client.dll`.
+Without it everything still works, but a new build only appears after you log in again.
+
+## Config (`config\config.json`)
+- `Enabled`: master switch.
+- `SaveOnAccept`: save the build when a weapon quest is accepted. Default on.
+- `LogSaves`: log a line for every build saved or declined.
+- `LogQuestList`: at startup, list every weapon quest that was picked up. Default on. Handy for bug reports.
+
+## A quest was not picked up?
+Check the server log. Every quest found has a `Gunsmith Guide:   found '<name>' from <trader> ...` line. If a trader mod's gun quest is missing, or a line says `NO BUILD FOUND`, post those log lines (plus a `Gunsmith Guide:` warning about "a build-style condition this mod does not read", if there is one) and the mod can be adjusted.
+
+## Credits and licence
+**The weapon builder is the work of HellMonkey**, from his *Quest Tracker* mod: https://github.com/Hellmonkeyy/SPT-QUEST-TREE
+The solver, the verifier, the stat model, the parts graph, the price and availability logic and the preset writer are his. This mod trims them out into a small server-only mod for SPT 5.0 and adds the "save it when you accept the quest" part.
+
+Released under the **GNU General Public License v3.0**, the same licence as the original, with HellMonkey's copyright kept. See `LICENSE`. Changes from the original are marked at the top of each file.
+
+## Building from source
+Install the .NET 10 SDK and run `BUILD.bat`. It references the DLLs from `D:\SPT 5.0` (or pass your own SPT path). Nothing is copied into the game folder.
