@@ -15,9 +15,9 @@ namespace GunsmithGuide.Client;
 [BepInDependency("com.sptushonka.core")]
 public sealed class Plugin : BasePlugin
 {
-    public const string Guid = "com.theprodigalgoob.gunsmithguide.client";
+    public const string Guid = "com.theprodigalgoob.gunsmithguide";
     public const string Name = "Goob's Gunsmith Guide Client";
-    public const string Version = "1.1.0";
+    public const string Version = "1.1.1";
 
     internal static ManualLogSource Logger = null!;
     internal static ConfigEntry<bool> Enabled = null!;

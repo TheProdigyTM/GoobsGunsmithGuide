@@ -8,7 +8,7 @@
     <OutputType>Library</OutputType>
     <AssemblyName>GoobsGunsmithGuide.Client</AssemblyName>
     <RootNamespace>GunsmithGuide.Client</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- Game folder is only READ for references. Nothing is ever copied into it by this project. -->
     <SptDir Condition="'$(SptDir)' == ''">D:\SPT 5.0</SptDir>
