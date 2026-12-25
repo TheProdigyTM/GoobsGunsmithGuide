@@ -191,7 +191,12 @@ namespace GunsmithGuide
 
             var handoff = new List<ProfileBuilds.Requirement>(requirements.Count);
             var solved = 0;
-            var outcomes = new List<(Req Req, bool Found)>(requirements.Count);
+            var outcomes = new List<(Req Req, bool Found, string Why)>(requirements.Count);
+
+            // The startup solve runs once, off any request thread, so it may take longer than a live one. The hardest
+            // quest (the Vector) needs a long search, and a slower machine would otherwise run out of time and report
+            // "no build" for a quest that has one.
+            WeaponSolver.TimeCeiling = TimeSpan.FromSeconds(10);
 
             foreach (var req in requirements)
             {
@@ -206,7 +211,7 @@ namespace GunsmithGuide
                 var result = Solve(weapon, thresholds, mustInclude, mustIncludeCategories);
 
                 if (result.Found) solved++;
-                outcomes.Add((req, result.Found));
+                outcomes.Add((req, result.Found, result.Found ? "" : WhyNot(result)));
 
                 handoff.Add(new ProfileBuilds.Requirement
                 {
@@ -223,6 +228,8 @@ namespace GunsmithGuide
                 }
             }
 
+            WeaponSolver.TimeCeiling = WeaponSolver.DefaultTimeCeiling;
+
             weaponBuildCache.Flush();
 
             // One line per quest we picked up, so it is easy to see (and report) what was found or missed.
@@ -231,7 +238,7 @@ namespace GunsmithGuide
                 foreach (var group in outcomes.GroupBy(o => o.Req.QuestId))
                 {
                     var first = group.First().Req;
-                    var weaponsText = string.Join("; ", group.Select(o => o.Req.Build.WeaponName + (o.Found ? "" : " (NO BUILD FOUND)")));
+                    var weaponsText = string.Join("; ", group.Select(o => o.Req.Build.WeaponName + (o.Found ? "" : $" -> NO BUILD FOUND ({o.Why})")));
                     logger.Info($"Gunsmith Guide:   found '{first.QuestName}' from {traderOf.GetValueOrDefault(first.QuestId, "?")} [{first.QuestId}]: {weaponsText}");
                 }
             }
@@ -386,9 +393,11 @@ namespace GunsmithGuide
 
             if (audited.Verified) return true;
 
-            logger.Warning(
-                $"Gunsmith Guide: the solver and the verifier DISAGREE about {what} for '{weapon}' - " +
-                $"the verifier says [{string.Join("; ", audited.Failures.Take(3))}]. It is NOT used. The verifier is right.");
+            // Not a fault: a cache made on another install can name parts that fit there and not here. The check is
+            // doing its job, the build is dropped and a fresh one is solved.
+            logger.Info(
+                $"Gunsmith Guide: dropped {what} for '{weapon}' because it does not fit this install " +
+                $"[{string.Join("; ", audited.Failures.Take(3))}]. A fresh build is solved instead.");
 
             return false;
         }
@@ -459,6 +468,17 @@ namespace GunsmithGuide
             lock (_solved) _solved[key] = result;
 
             return result;
+        }
+
+        /// <summary>The reason shown next to a quest that got no build at startup.</summary>
+        private static string WhyNot(WeaponSolver.Result result)
+        {
+            if (result.HitCeiling)
+                return "the search ran out of time before it finished, which is not the same as no build existing";
+
+            var missed = result.Unmet.Take(2).ToList();
+
+            return missed.Count > 0 ? "closest attempt missed: " + string.Join("; ", missed) : "no reason recorded";
         }
 
         private List<WeaponSolver.FittedPart>? Restore(WeaponBuildCache.CachedBuild remembered)

@@ -88,7 +88,11 @@ namespace GunsmithGuide
 
         /// <summary>Wall clock, because a node is not a fixed cost. This runs on a request thread
         /// and may not become a way to stall the server.</summary>
-        private static readonly TimeSpan TimeCeiling = TimeSpan.FromSeconds(2);
+        public static readonly TimeSpan DefaultTimeCeiling = TimeSpan.FromSeconds(2);
+
+        /// <summary>The wall-clock limit for one search. The startup solve raises it, because it runs once at
+        /// boot and not on a request thread, and a slower machine needs longer for the hardest quest.</summary>
+        public static TimeSpan TimeCeiling { get; set; } = DefaultTimeCeiling;
 
         /// <summary>How deep the slot tree may nest. The graph's own cap, repeated here because the
         /// search descends independently of the graph walk.</summary>

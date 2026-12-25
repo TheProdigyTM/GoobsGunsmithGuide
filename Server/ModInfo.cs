@@ -5,6 +5,6 @@ namespace GunsmithGuide
     /// <summary>The one place the mod's version number lives.</summary>
     public static class ModInfo
     {
-        public const string Version = "1.1.1";
+        public const string Version = "1.1.2";
     }
 }
