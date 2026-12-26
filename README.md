@@ -31,6 +31,10 @@ Check the server log. Every quest found has a `Gunsmith Guide:   found '<name>' 
 ## I accepted a quest and got no build?
 Look for `no saveable build for '<quest>' - trader level - ...` in the server log. It lists the parts you cannot get yet and the trader level each one needs. The mod only builds from parts you can actually get, so level that trader first. Builds are saved when the quest is accepted; a retry for quests you already accepted is planned.
 
+## 💬 Join the Discord
+
+Found a bug? Got an idea? Want to yell at the bots? Come hang out in Goob's Workshop, where I take requests and break things on purpose: https://discord.gg/S4J2jrF7q2
+
 ## Credits and licence
 **The weapon builder is the work of HellMonkey**, from his *Quest Tracker* mod: https://github.com/Hellmonkeyy/SPT-QUEST-TREE
 The solver, the verifier, the stat model, the parts graph, the price and availability logic and the preset writer are his. HellMonkey gave his explicit permission for this mod to use and republish his weapon-builder code. This mod trims it out into a standalone SPT 5.0 mod and adds the "save it when you accept the quest" part and the client plugin.
@@ -40,6 +44,3 @@ Released under the **GNU General Public License v3.0**, the same licence as the 
 ## Building from source
 Install the .NET 10 SDK and run `BUILD.bat`. It references the DLLs from `D:\SPT 5.0` (or pass your own SPT path). Nothing is copied into the game folder.
 
-## Questions, bugs, ideas?
-Join the Goob's Workshop Discord: https://discord.gg/S4J2jrF7q2
-All my mods are free. Bug reports and requests are welcome there.
