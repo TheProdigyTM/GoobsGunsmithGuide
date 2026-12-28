@@ -1009,7 +1009,7 @@ namespace GunsmithGuide
 
                     needs.Add(
                         $"{Names.Item(part.Template.ToString(), locale)} from " +
-                        $"{TraderName(gate.Trader, locale)} at loyalty {gate.Level}");
+                        GateText(sources, gate, locale));
                 }
 
                 dto.Why = "trader level - " + string.Join("; ", needs.Distinct().Take(6));
@@ -1186,7 +1186,11 @@ namespace GunsmithGuide
             // is gated exactly as a first copy would be, and the row showing "owned" does not change who
             // stocks another one.
             if (charged == PartAvailability.Tier.Absent && sources.Gated.TryGetValue(part.Template, out var gate))
-                row.Gate = $"{TraderName(gate.Trader, locale)} at loyalty {gate.Level}";
+                row.Gate = GateText(sources, gate, locale);
+
+            // A part the trader only TRADES: say what for. The assemble window's Buy Parts cannot do a trade.
+            if (charged == PartAvailability.Tier.Barter && sources.BarterNeeds.TryGetValue(part.Template, out var barterNeed))
+                row.Barter = BarterText(barterNeed, locale);
 
             // A copy they hold that is not loose: said, with the weapon, beside whatever the part costs to
             // buy - so "strip it or buy another" is a decision they can make from the row. Off the charged
@@ -1258,6 +1262,22 @@ namespace GunsmithGuide
                 }
             }
         }
+
+        /// <summary>"Jaeger at loyalty 2", or "Jaeger (not unlocked yet - finish his intro quest) at loyalty 2" when
+        /// the profile has not unlocked that trader at all, which is a different problem from a low level.</summary>
+        private static string GateText(PartAvailability.Sources sources, PartAvailability.Gate gate, Dictionary<string, string> locale)
+        {
+            var name = TraderName(gate.Trader, locale);
+
+            return sources.LockedTraders.Contains(gate.Trader)
+                ? $"{name} (not unlocked yet - finish his intro quest) at loyalty {gate.Level}"
+                : $"{name} at loyalty {gate.Level}";
+        }
+
+        private static string BarterText(PartAvailability.BarterNeed need, Dictionary<string, string> locale) =>
+            string.Join(" + ", need.Items.Select(i =>
+                (i.Count > 1 ? i.Count + " x " : "") + Names.Item(i.Item.ToString(), locale)))
+            + " to " + TraderName(need.Trader, locale);
 
         private static string TraderName(MongoId trader, Dictionary<string, string> locale) =>
             locale.TryGetValue($"{trader} Nickname", out var name) && !string.IsNullOrWhiteSpace(name)

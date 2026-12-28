@@ -139,6 +139,9 @@ namespace GunsmithGuide
 
         /// <summary>Absent parts only: the trader and loyalty level that would sell it, if any does.</summary>
         public string Gate { get; set; } = "";
+
+        /// <summary>Barter parts only: what the trader asks in exchange, like "Damaged hard drive to Mechanic".</summary>
+        public string Barter { get; set; } = "";
     }
 
     /// <summary>The requirement a weapon-build quest states, in the terms the game compares against.

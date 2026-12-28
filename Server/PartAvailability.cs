@@ -114,6 +114,9 @@ namespace GunsmithGuide
         /// unlocked. A diagnostic, never a source.</summary>
         public readonly record struct Gate(int Level, MongoId Trader, long? Price);
 
+        /// <summary>What a trader wants in exchange for a part he only trades: the goods and how many of each.</summary>
+        public sealed record BarterNeed(MongoId Trader, List<(MongoId Item, int Count)> Items);
+
         /// <summary>Everything one profile can get, as of one moment.
         ///
         /// IMMUTABLE ONCE RETURNED. Nothing may write to an instance, or to the collections it holds, after
@@ -149,11 +152,20 @@ namespace GunsmithGuide
             /// <summary>Offered, but only for goods. Obtainable, with no price to put on it.</summary>
             public HashSet<MongoId> Barter { get; } = new();
 
+            /// <summary>For a barter part, what the first trade offer asks for - so a build that needs one can say
+            /// "trade a Damaged hard drive to Mechanic" instead of leaving the player to find out.</summary>
+            public Dictionary<MongoId, BarterNeed> BarterNeeds { get; } = new();
+
             /// <summary>Template to the LOWEST loyalty level at which some trader offers it, counting offers
             /// this profile has not unlocked, and which trader. Not a source - a diagnostic: it is what says
             /// whether a part is missing because the game gates it behind trader progress or because it is
             /// not sold at all.</summary>
             public Dictionary<MongoId, Gate> Gated { get; } = new();
+
+            /// <summary>Traders this profile has not unlocked yet (or that are disabled). Their stock is never a
+            /// source - the player cannot buy from them - but it is still read for the Gated diagnostic, so the
+            /// "why can't I build this" message can say "unlock Jaeger" instead of pretending he sells it.</summary>
+            public HashSet<MongoId> LockedTraders { get; } = new();
 
             /// <summary>Whether this profile may use the flea market at all, and the level that decides
             /// it.</summary>
@@ -382,9 +394,14 @@ namespace GunsmithGuide
                 // was being paid for an answer that should not have been used.
                 if (trader == SPTarkov.Server.Core.Models.Enums.Traders.FENCE) continue;
 
+                // A trader the profile has not unlocked (or that is disabled) cannot be bought from, whatever
+                // his stock list says. Counting him is what offered a Jaeger part to a player who had never
+                // met Jaeger. Null is treated as unlocked, as the server does for the default traders.
+                var locked = info is { } ti && (ti.Unlocked == false || ti.Disabled == true);
+
                 try
                 {
-                    Read(sessionId, trader, sources, stamp, info);
+                    Read(sessionId, trader, sources, stamp, info, locked);
                 }
                 catch (Exception ex)
                 {
@@ -570,18 +587,27 @@ namespace GunsmithGuide
             }
         }
 
-        private void Read(MongoId sessionId, MongoId trader, Sources sources, System.Text.StringBuilder stamp, TraderInfo? info)
+        private void Read(MongoId sessionId, MongoId trader, Sources sources, System.Text.StringBuilder stamp, TraderInfo? info, bool locked)
         {
-            var assort = assortHelper.GetAssort(sessionId, trader, false);
+            var assort = locked ? null : assortHelper.GetAssort(sessionId, trader, false);
             var items = assort?.Items;
 
-            if (items == null) return;
+            if (locked)
+            {
+                sources.LockedTraders.Add(trader);
+                stamp.Append(trader).Append(":locked|");
+            }
+            else
+            {
+                if (items == null) return;
 
-            sources.Traders++;
+                sources.Traders++;
 
-            stamp.Append(trader).Append(':').Append(info?.LoyaltyLevel ?? 0).Append(':')
-                .Append(items.Count).Append('|');
+                stamp.Append(trader).Append(':').Append(info?.LoyaltyLevel ?? 0).Append(':')
+                    .Append(items.Count).Append('|');
+            }
 
+            if (items != null)
             foreach (var offer in items)
             {
                 // Only the OFFERS, not what hangs off them: a scope fitted to a rifle on Prapor's list is not
@@ -599,6 +625,21 @@ namespace GunsmithGuide
                 else
                 {
                     sources.Barter.Add(offer.Template);
+
+                    if (!sources.BarterNeeds.ContainsKey(offer.Template)
+                        && assort!.BarterScheme != null
+                        && assort.BarterScheme.TryGetValue(offer.Id, out var schemes)
+                        && schemes != null && schemes.Count > 0 && schemes[0] != null)
+                    {
+                        var needs = new List<(MongoId Item, int Count)>();
+
+                        foreach (var requirement in schemes[0])
+                            if (requirement?.Template != null)
+                                needs.Add((new MongoId(requirement.Template.ToString()),
+                                    Math.Max(1, (int)Math.Round(requirement.Count ?? 1d))));
+
+                        if (needs.Count > 0) sources.BarterNeeds[offer.Template] = new BarterNeed(trader, needs);
+                    }
                 }
             }
 

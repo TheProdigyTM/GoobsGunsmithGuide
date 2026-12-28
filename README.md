@@ -12,7 +12,7 @@ When you **accept a weapon-building quest**, the server works out a cheap build 
 - **Fika friendly.** One low-priority worker prepares builds for every profile, so a bigger group does not mean a slower server.
 
 ## Install
-1. Server OFF. Extract `GoobsGunsmithGuide-1.1.2.zip` into your SPT folder (the one that contains `SPT_Runtime` and `BepInEx`), and let it merge. You end up with:
+1. Server OFF. Extract `GoobsGunsmithGuide-1.1.5.zip` into your SPT folder (the one that contains `SPT_Runtime` and `BepInEx`), and let it merge. You end up with:
    - `SPT_Runtime\user\mods\GoobsGunsmithGuide\` (the server mod, required)
    - `BepInEx\plugins\GoobsGunsmithGuide\` (the client plugin, recommended for every player)
 2. Start the server. The log says `Gunsmith Guide: ready`, followed by one `found '<quest>' ...` line per weapon quest it picked up.
@@ -24,12 +24,15 @@ Players without the client plugin still get their builds, they just show up afte
 - `SaveOnAccept`: save the build when a weapon quest is accepted. Default on.
 - `LogSaves`: log a line for every build saved or declined.
 - `LogQuestList`: at startup, list every weapon quest that was picked up. Default on. Handy for bug reports.
+- `RestoreOnLogin`: when a player starts the game or opens the build screen, check their active weapon quests and make any missing build. Default on.
+- `RestoreLimit`: how many times a build the player deleted is put back, per quest. 0 = never. Default 3.
+- `MailWhenNoBuild`: when a quest has no build yet, send the player an in-game message saying why and what unlocks it, and another when the build is ready. Default on.
 
 ## A quest was not picked up?
 Check the server log. Every quest found has a `Gunsmith Guide:   found '<name>' from <trader> ...` line. If a trader mod's gun quest is missing, or a line says `NO BUILD FOUND`, post those log lines (plus a `Gunsmith Guide:` warning about "a build-style condition this mod does not read", if there is one) and the mod can be adjusted.
 
 ## I accepted a quest and got no build?
-Look for `no saveable build for '<quest>' - trader level - ...` in the server log. It lists the parts you cannot get yet and the trader level each one needs. The mod only builds from parts you can actually get, so level that trader first. Builds are saved when the quest is accepted; a retry for quests you already accepted is planned.
+You get an in-game message saying why. The mod only builds from parts you can actually get right now: what you own, what unlocked traders sell at your loyalty levels (money or a barter), and the flea once you reach its level. A trader you have not unlocked yet does not count. The message names each missing part and what unlocks it, like "Pistol grip from Jaeger (not unlocked yet - finish his intro quest) at loyalty 1". Each time you start the game or open the build screen the mod checks again, and when the build becomes possible it is saved and you get a second message. The server log has the same detail: look for `no saveable build for '<quest>' - trader level - ...`.
 
 ## 💬 Join the Discord
 

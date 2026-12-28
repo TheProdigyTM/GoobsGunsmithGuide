@@ -91,6 +91,30 @@ namespace GunsmithGuide
         }
 
         /// <summary>Turn one solved build into a saved preset.</summary>
+        /// <summary>Whether the player's saved weapon builds already hold the preset this quest and weapon
+        /// would be saved under. Read only. Used by the login check to tell "still there" from "deleted".</summary>
+        public bool Has(MongoId sessionId, string questName, string weaponName)
+        {
+            try
+            {
+                var name = NameFor(questName, weaponName);
+                var builds = saveServer.GetProfile(sessionId)?.UserBuildData?.WeaponBuilds;
+
+                if (builds == null) return false;
+
+                foreach (var build in builds)
+                    if (build != null && string.Equals(build.Name, name, StringComparison.Ordinal))
+                        return true;
+            }
+            catch (Exception)
+            {
+                // Cannot tell: say "it is there", so a read problem never makes us write to a profile.
+                return true;
+            }
+
+            return false;
+        }
+
         public async Task<Outcome> Save(
             MongoId sessionId, string questName, string weaponName, MongoId weapon,
             IReadOnlyList<WeaponSolver.FittedPart> tree)

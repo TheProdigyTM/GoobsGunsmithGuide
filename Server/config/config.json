@@ -2,5 +2,8 @@
   "Enabled": true,
   "SaveOnAccept": true,
   "LogSaves": true,
-  "LogQuestList": true
+  "LogQuestList": true,
+  "MailWhenNoBuild": true,
+  "RestoreOnLogin": true,
+  "RestoreLimit": 3
 }
